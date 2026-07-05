@@ -18,8 +18,9 @@ Use this for **interview walkthrough** when your Azure subscription is disabled 
 | Secret `AZURE_TENANT_ID` | From `.env` (your tenant) |
 | Secret `AZURE_SUBSCRIPTION_ID` | From `.env` (your subscription) |
 | Secret `SQL_ADMIN_PASSWORD` | Placeholder password |
-| Variable `GITHUB_ORG` | `vamdevz` |
 | Variable `DEMO_MODE` | `true` |
+
+Org name in Terraform is taken from `github.repository_owner` in the workflow (no extra variable needed).
 
 ## What you can show in the interview
 

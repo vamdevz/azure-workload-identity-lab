@@ -48,6 +48,16 @@ curl "https://$(terraform -chdir=terraform output -raw function_app_default_host
 
 See [docs/GITHUB-OIDC-SETUP.md](docs/GITHUB-OIDC-SETUP.md).
 
+### Interview demo (no Azure required)
+
+If your subscription is disabled, bootstrap GitHub only:
+
+```bash
+./scripts/configure-github-demo.sh
+```
+
+See [docs/GITHUB-DEMO-SETUP.md](docs/GITHUB-DEMO-SETUP.md) for what to walk through in the interview.
+
 ## Sentinel & KQL
 
 See [docs/SENTINEL-SETUP.md](docs/SENTINEL-SETUP.md).

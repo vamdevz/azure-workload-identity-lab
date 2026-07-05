@@ -28,11 +28,9 @@ terraform -chdir=terraform output github_secrets_to_configure
 | `AZURE_SUBSCRIPTION_ID` | your subscription |
 | `SQL_ADMIN_PASSWORD` | same as terraform.tfvars |
 
-## 4. Configure repository variable
+## 4. Org / repo in workflows
 
-| Variable | Value |
-|----------|-------|
-| `GITHUB_ORG` | `vamdevz` |
+No repository variable is required. Workflows pass `github.repository_owner` and `github.event.repository.name` to Terraform as `TF_VAR_github_org` / `TF_VAR_github_repo`.
 
 ## 5. Federated credential subject
 
