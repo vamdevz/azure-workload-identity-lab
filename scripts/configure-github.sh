@@ -56,8 +56,8 @@ gh secret set AZURE_TENANT_ID       --repo "${REPO}" --body "${AZURE_TENANT_ID}"
 gh secret set AZURE_SUBSCRIPTION_ID --repo "${REPO}" --body "${AZURE_SUBSCRIPTION_ID}"
 gh secret set SQL_ADMIN_PASSWORD    --repo "${REPO}" --body "${SQL_PASSWORD}"
 
-echo "==> Set repository variable"
-gh variable set GITHUB_ORG --repo "${REPO}" --body "${GITHUB_ORG}"
+echo "==> Set repository variable (optional demo flag)"
+gh variable set DEMO_MODE --repo "${REPO}" --body "false" 2>/dev/null || true
 
 echo ""
 echo "Done. GitHub configured:"
