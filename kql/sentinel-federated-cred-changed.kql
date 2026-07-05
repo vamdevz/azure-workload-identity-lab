@@ -1,0 +1,20 @@
+// Sentinel scheduled rule (P3): Federated credential created/updated/deleted on prod MI
+// Table: AzureActivity
+// Operation documented: Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write
+// Ref: https://learn.microsoft.com/en-us/rest/api/managedidentity/federated-identity-credentials/create-or-update
+
+AzureActivity
+| where TimeGenerated > ago(1h)
+| where OperationNameValue in (
+    "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write",
+    "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete"
+)
+| where ResourceId has "prod-data-processor-id"
+| project
+    TimeGenerated,
+    Caller = Caller,
+    CallerIpAddress,
+    OperationNameValue,
+    ResourceId,
+    ActivityStatusValue,
+    Properties

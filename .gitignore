@@ -1,0 +1,38 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+.terraform.lock.hcl
+crash.log
+override.tf
+override.tf.json
+
+# Secrets & local config
+.env
+.env.local
+*.pem
+*.pfx
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.python_packages/
+.venv/
+venv/
+
+# Function build artifacts
+function.zip
+**/bin/
+**/obj/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Azure CLI / evidence exports
+evidence-*.json

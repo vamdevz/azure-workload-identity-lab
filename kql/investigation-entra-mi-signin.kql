@@ -1,0 +1,21 @@
+// Investigation: Managed identity sign-ins for prod-data-processor-id
+// Table: AADManagedIdentitySignInLogs (NOT AADNonInteractiveUserSignInLogs)
+// Docs: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadmanagedidentitysigninlogs
+// Prereq: Entra connector → Sentinel, Managed Identity sign-in logs enabled
+//         https://learn.microsoft.com/en-us/azure/sentinel/connect-azure-active-directory
+
+let IncidentStart = datetime(2026-07-05T10:00:00Z);
+let IncidentEnd = datetime(2026-07-05T10:30:00Z);
+
+AADManagedIdentitySignInLogs
+| where TimeGenerated between (IncidentStart .. IncidentEnd)
+| where ServicePrincipalName has "prod-data-processor"
+| where ResultType == 0
+| project
+    TimeGenerated,
+    ServicePrincipalName,
+    ServicePrincipalId,
+    IPAddress,
+    FederatedCredentialId,
+    ResourceDisplayName,
+    Location

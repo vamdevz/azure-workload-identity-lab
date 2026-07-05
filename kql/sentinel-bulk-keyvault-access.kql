@@ -1,0 +1,17 @@
+// Sentinel scheduled rule (P1): Bulk Key Vault secret access
+// Table: AzureDiagnostics
+// Prereq: Key Vault audit logs → Log Analytics
+
+AzureDiagnostics
+| where TimeGenerated > ago(1h)
+| where ResourceProvider == "MICROSOFT.KEYVAULT"
+| where Category == "AuditEvent"
+| where OperationName in ("SecretGet", "SecretList", "SecretGetList")
+| summarize
+    SecretCount = dcount(id_s),
+    Operations = count()
+  by
+    Identity = identity_claim_oid_g,
+    CallerIP = CallerIPAddress_s,
+    bin(TimeGenerated, 15m)
+| where SecretCount >= 5 or Operations >= 10

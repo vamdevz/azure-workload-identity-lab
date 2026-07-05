@@ -1,0 +1,22 @@
+# Copy to terraform.tfvars and fill in your values — never commit terraform.tfvars
+
+subscription_id = "00000000-0000-0000-0000-000000000000"
+tenant_id       = "00000000-0000-0000-0000-000000000000"
+location        = "eastus"
+prefix          = "oidclab"
+
+github_org        = "vamdevz"
+github_repo       = "azure-workload-identity-lab"
+github_environment = "production"
+
+sql_admin_login    = "sqladmin"
+sql_admin_password = "ChangeMe-Lab-Only-123!"
+
+enable_sentinel     = true
+simulate_misconfig  = false
+
+tags = {
+  project     = "azure-workload-identity-lab"
+  environment = "lab"
+  managed_by  = "terraform"
+}

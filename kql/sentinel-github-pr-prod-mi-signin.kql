@@ -1,0 +1,29 @@
+// Sentinel scheduled rule (P4): GitHub workflow + prod MI sign-in correlation
+// Tables: GitHubAuditLogPolling_CL + AADManagedIdentitySignInLogs
+// Prereq: GitHub Enterprise audit connector (Continuous Threat Monitoring for GitHub solution)
+//         Entra Managed Identity sign-in logs enabled
+// Note: Entra logs do not include GitHub subject claim text — correlate by time window.
+
+let ProdMIName = "prod-data-processor";
+let Repo = "healthcare-app/patient-service";
+let CorrelationWindowMinutes = 10;
+
+let GitHubRuns = GitHubAuditLogPolling_CL
+| where TimeGenerated > ago(1h)
+| where repo_s == Repo
+| where action_s == "workflows.completed_workflow_run"
+| project GitHubTime = TimeGenerated, repo_s, actor_s, action_s, workflow_name_s;
+
+let MISignIns = AADManagedIdentitySignInLogs
+| where TimeGenerated > ago(1h)
+| where ResultType == 0
+| where isnotempty(FederatedCredentialId)
+| where ServicePrincipalName has ProdMIName
+| project SignInTime = TimeGenerated, ServicePrincipalName, ServicePrincipalId, IPAddress, FederatedCredentialId;
+
+GitHubRuns
+| extend joinKey = 1
+| join kind=inner (MISignIns | extend joinKey = 1) on joinKey
+| where abs(datetime_diff("minute", GitHubTime, SignInTime)) <= CorrelationWindowMinutes
+| project-away joinKey
+| project GitHubTime, SignInTime, repo_s, actor_s, ServicePrincipalName, IPAddress, FederatedCredentialId

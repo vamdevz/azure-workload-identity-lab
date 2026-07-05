@@ -1,0 +1,19 @@
+// Sentinel scheduled rule (P2): Large blob download from phidata-prod
+// Table: StorageBlobLogs — ResponseBodySize = bytes transferred (Microsoft docs)
+// Docs: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/storagebloblogs
+// Prereq: Storage account diagnostic settings → StorageBlobLogs
+
+StorageBlobLogs
+| where TimeGenerated > ago(1h)
+| where AccountName == "phidata-prod"
+| where OperationName == "GetBlob"
+| summarize
+    TotalBytes = sum(ResponseBodySize),
+    BlobCount = dcount(Uri),
+    RequestCount = count()
+  by
+    CallerIP = CallerIpAddress,
+    RequesterObjectId,
+    bin(TimeGenerated, 15m)
+| extend TotalGB = TotalBytes / 1073741824.0
+| where TotalGB > 1.0
