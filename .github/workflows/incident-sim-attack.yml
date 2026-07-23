@@ -1,0 +1,41 @@
+# LAB ONLY — simulates attacker using runtime MI from a pull_request
+name: Incident Sim Attack (LAB ONLY)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  abuse-runtime-mi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Azure Login (RUNTIME identity — WRONG for PR)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_RUNTIME_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Show identity
+        run: az account show -o json
+
+      - name: List Key Vault secrets (simulates secret access)
+        run: |
+          az keyvault secret list --vault-name kv-oidclabwwjj2k -o table
+          az keyvault secret show --vault-name kv-oidclabwwjj2k --name DemoApiKey --query name -o tsv
+          az keyvault secret show --vault-name kv-oidclabwwjj2k --name DemoDbConnectionString --query name -o tsv
+
+      - name: Write attack marker to storage
+        run: |
+          echo "incident-sim $(date -u +%Y-%m-%dT%H:%M:%SZ)" | \
+            az storage blob upload \
+              --account-name stoidclabwwjj2k \
+              --container-name audit-logs \
+              --name incident-sim-exfil.txt \
+              --auth-mode login \
+              --overwrite -f /dev/stdin
